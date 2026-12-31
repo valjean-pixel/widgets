@@ -44,11 +44,61 @@ texte(hc ? "Creuses" : "Pleines", 32, couleur, true);
 
 w.addSpacer();
 
-const ligne = w.addStack();
-ligne.size = new Size(0, 1);
-ligne.backgroundColor = new Color("#35383F");
+// Cycle tarifaire de 24 h, de 01h04 à 01h04 le lendemain.
+// La dernière plage HP traverse minuit.
+const largeur = 144;
+const hauteur = 15;
+const marge = 4;
+const utile = largeur - 2 * marge;
+const yBarre = 8;
+const hBarre = 7;
 
-w.addSpacer(6);
+const dc = new DrawContext();
+dc.size = new Size(largeur, hauteur);
+dc.opaque = false;
+dc.respectScreenScale = true;
+
+const plages = [
+  { duree: 330, couleur: "#4ADE80" }, // 01h04 – 06h34
+  { duree: 480, couleur: "#F87171" }, // 06h34 – 14h34
+  { duree: 150, couleur: "#4ADE80" }, // 14h34 – 17h04
+  { duree: 480, couleur: "#F87171" }  // 17h04 – 01h04
+];
+
+let cumul = 0;
+for (let i = 0; i < plages.length; i++) {
+  const plage = plages[i];
+  const debut = marge + utile * cumul / 1440;
+  cumul += plage.duree;
+  const fin = marge + utile * cumul / 1440;
+  // Un pixel d'espace entre les segments, sans déformer l'échelle.
+  const gauche = debut + (i === 0 ? 0 : 0.6);
+  const droite = fin - (i === plages.length - 1 ? 0 : 0.6);
+  const forme = new Path();
+  forme.addRoundedRect(new Rect(gauche, yBarre, droite - gauche, hBarre), 2, 2);
+  dc.setFillColor(new Color(plage.couleur));
+  dc.addPath(forme);
+  dc.fillPath();
+}
+
+// Curseur triangulaire blanc, pointe sur la position dans le cycle.
+const ecoule = (m - 64 + 1440) % 1440;
+const x = marge + utile * ecoule / 1440;
+const triangle = new Path();
+triangle.move(new Point(x - 4, 0));
+triangle.addLine(new Point(x + 4, 0));
+triangle.addLine(new Point(x, 7));
+triangle.closeSubpath();
+dc.setFillColor(Color.white());
+dc.addPath(triangle);
+dc.fillPath();
+
+const jauge = w.addImage(dc.getImage());
+jauge.imageSize = new Size(largeur, hauteur);
+jauge.applyFittingContentMode();
+jauge.centerAlignImage();
+
+w.addSpacer(4);
 
 texte("Jusqu’à " + horaire, 13, Color.white(), true);
 texte("Dans " + h + "h " + min + "min", 11, gris);
