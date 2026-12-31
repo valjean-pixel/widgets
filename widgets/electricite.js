@@ -46,9 +46,9 @@ w.addSpacer();
 
 // Cycle tarifaire de 24 h, de 01h04 à 01h04 le lendemain.
 // La dernière plage HP traverse minuit.
-const largeur = 144;
+const largeur = 160;
 const hauteur = 15;
-const marge = 4;
+const marge = 0;
 const utile = largeur - 2 * marge;
 const yBarre = 8;
 const hBarre = 7;
@@ -85,8 +85,10 @@ for (let i = 0; i < plages.length; i++) {
 const ecoule = (m - 64 + 1440) % 1440;
 const x = marge + utile * ecoule / 1440;
 const triangle = new Path();
-triangle.move(new Point(x - 4, 0));
-triangle.addLine(new Point(x + 4, 0));
+// Base maintenue dans le dessin aux extrémités, pointe à l'heure exacte.
+const centreBase = Math.max(4, Math.min(largeur - 4, x));
+triangle.move(new Point(centreBase - 4, 0));
+triangle.addLine(new Point(centreBase + 4, 0));
 triangle.addLine(new Point(x, 7));
 triangle.closeSubpath();
 dc.setFillColor(Color.white());
@@ -96,7 +98,7 @@ dc.fillPath();
 const jauge = w.addImage(dc.getImage());
 jauge.imageSize = new Size(largeur, hauteur);
 jauge.applyFittingContentMode();
-jauge.centerAlignImage();
+jauge.leftAlignImage();
 
 w.addSpacer(4);
 
