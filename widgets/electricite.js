@@ -29,7 +29,7 @@ const couleur = hc
 
 const w = new ListWidget();
 w.backgroundColor = adaptative("#F8F9FB", "#202631");
-w.setPadding(12, 12, 12, 12);
+w.setPadding(12, 16, 12, 16);
 
 function texte(str, taille, color, gras = false) {
   const t = w.addText(str);
@@ -52,7 +52,7 @@ w.addSpacer();
 
 // Cycle tarifaire de 24 h, de 01h04 à 01h04 le lendemain.
 // La dernière plage HP traverse minuit.
-const largeur = 160;
+const largeur = 144;
 const hauteur = 15;
 const marge = 0;
 const utile = largeur - 2 * marge;
