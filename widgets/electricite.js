@@ -18,11 +18,17 @@ const minute = next % 60;
 const horaire = String(heure).padStart(2, "0")
   + "h" + String(minute).padStart(2, "0");
 
-const couleur = new Color(hc ? "#4ADE80" : "#F87171");
-const gris = new Color("#A1A1AA");
+// Les couleurs dynamiques suivent l'apparence iOS, sans test de Device
+// (isUsingDarkAppearance n'est pas disponible dans les widgets).
+const adaptative = (clair, sombre) => Color.dynamic(new Color(clair), new Color(sombre));
+const principal = adaptative("#17202C", "#F8FAFC");
+const gris = adaptative("#626B78", "#A1A1AA");
+const couleur = hc
+  ? adaptative("#15803D", "#4ADE80")
+  : adaptative("#DC2626", "#F87171");
 
 const w = new ListWidget();
-w.backgroundColor = new Color("#14171C");
+w.backgroundColor = adaptative("#F8F9FB", "#202631");
 w.setPadding(12, 12, 12, 12);
 
 function texte(str, taille, color, gras = false) {
@@ -39,7 +45,7 @@ texte("⚡ ÉLECTRICITÉ", 10, gris, true);
 
 w.addSpacer();
 
-texte("Heures", 15, Color.white());
+texte("Heures", 15, principal);
 texte(hc ? "Creuses" : "Pleines", 32, couleur, true);
 
 w.addSpacer();
@@ -59,10 +65,10 @@ dc.opaque = false;
 dc.respectScreenScale = true;
 
 const plages = [
-  { duree: 330, couleur: "#4ADE80" }, // 01h04 – 06h34
-  { duree: 480, couleur: "#F87171" }, // 06h34 – 14h34
-  { duree: 150, couleur: "#4ADE80" }, // 14h34 – 17h04
-  { duree: 480, couleur: "#F87171" }  // 17h04 – 01h04
+  { duree: 330, couleur: "#16A34A" }, // 01h04 – 06h34
+  { duree: 480, couleur: "#EF4444" }, // 06h34 – 14h34
+  { duree: 150, couleur: "#16A34A" }, // 14h34 – 17h04
+  { duree: 480, couleur: "#EF4444" }  // 17h04 – 01h04
 ];
 
 let cumul = 0;
@@ -81,7 +87,8 @@ for (let i = 0; i < plages.length; i++) {
   dc.fillPath();
 }
 
-// Curseur triangulaire blanc, pointe sur la position dans le cycle.
+// Curseur triangulaire neutre, lisible sur les deux thèmes.
+// La jauge est une image : ses couleurs restent fixes lors d'un changement d'apparence.
 const ecoule = (m - 64 + 1440) % 1440;
 const x = marge + utile * ecoule / 1440;
 const triangle = new Path();
@@ -91,7 +98,7 @@ triangle.move(new Point(centreBase - 4, 0));
 triangle.addLine(new Point(centreBase + 4, 0));
 triangle.addLine(new Point(x, 7));
 triangle.closeSubpath();
-dc.setFillColor(Color.white());
+dc.setFillColor(new Color("#858B94"));
 dc.addPath(triangle);
 dc.fillPath();
 
@@ -102,7 +109,7 @@ jauge.leftAlignImage();
 
 w.addSpacer(4);
 
-texte("Jusqu’à " + horaire, 13, Color.white(), true);
+texte("Jusqu’à " + horaire, 13, principal, true);
 texte("Dans " + h + "h " + min + "min", 11, gris);
 
 w.refreshAfterDate = new Date(now.getTime() + 60000);
