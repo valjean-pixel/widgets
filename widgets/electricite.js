@@ -23,9 +23,9 @@ const horaire = String(heure).padStart(2, "0")
 const adaptative = (clair, sombre) => Color.dynamic(new Color(clair), new Color(sombre));
 const principal = adaptative("#17202C", "#F8FAFC");
 const gris = adaptative("#626B78", "#A1A1AA");
-// Rouge pour les heures creuses, vert pour les heures pleines.
-const badgeHC = "#DC2626";
-const badgeHP = "#15803D";
+// Vert pour les heures creuses, rouge pour les heures pleines.
+const badgeHC = "#15803D";
+const badgeHP = "#DC2626";
 
 const w = new ListWidget();
 w.backgroundColor = adaptative("#F8F9FB", "#202631");
@@ -36,10 +36,10 @@ const grand = famille === "large" || famille === "extraLarge" || famille === "ex
 const large = famille === "medium" || grand;
 
 const plages = [
-  { duree: 330, couleur: "#DC2626", tranche: "01h04 – 06h34", creuse: true, dureeTexte: "5h30" },
-  { duree: 480, couleur: "#16A34A", tranche: "06h34 – 14h34", creuse: false, dureeTexte: "8h" },
-  { duree: 150, couleur: "#DC2626", tranche: "14h34 – 17h04", creuse: true, dureeTexte: "2h30" },
-  { duree: 480, couleur: "#16A34A", tranche: "17h04 – 01h04", creuse: false, dureeTexte: "8h" }
+  { duree: 330, couleur: "#16A34A", tranche: "01h04 – 06h34", creuse: true, dureeTexte: "5h30" },
+  { duree: 480, couleur: "#EF4444", tranche: "06h34 – 14h34", creuse: false, dureeTexte: "8h" },
+  { duree: 150, couleur: "#16A34A", tranche: "14h34 – 17h04", creuse: true, dureeTexte: "2h30" },
+  { duree: 480, couleur: "#EF4444", tranche: "17h04 – 01h04", creuse: false, dureeTexte: "8h" }
 ];
 const ecouleCycle = (m - 64 + 1440) % 1440;
 
@@ -53,20 +53,17 @@ function texte(str, taille, color, gras = false, parent = w) {
   return t;
 }
 
-function etiquette(parent, taille, largeur) {
+function etiquette(parent, taille) {
   const ligne = parent.addStack();
   ligne.layoutHorizontally();
   const badge = ligne.addStack();
   badge.layoutHorizontally();
   badge.centerAlignContent();
-  badge.size = new Size(largeur, 0);
-  badge.setPadding(3, 5, 3, 5);
+  badge.setPadding(3, 4, 3, 4);
   badge.cornerRadius = 6;
   badge.backgroundColor = new Color(hc ? badgeHC : badgeHP);
-  badge.addSpacer();
   const libelle = texte(hc ? "CREUSES" : "PLEINES", taille, new Color("#FFFFFF"), true, badge);
   libelle.minimumScaleFactor = 0.75;
-  badge.addSpacer();
   ligne.addSpacer();
 }
 
@@ -164,7 +161,7 @@ if (!large) {
   texte("⚡ ÉLECTRICITÉ", 10, gris, true);
   w.addSpacer();
   texte("Heures", 15, principal);
-  etiquette(w, 24, 122);
+  etiquette(w, 24);
   w.addSpacer();
   ajouterJauge(140);
   w.addSpacer(4);
@@ -182,7 +179,7 @@ if (!large) {
   gauche.layoutVertically();
   gauche.spacing = 0;
   texte("Heures", grand ? 19 : 16, principal, false, gauche);
-  etiquette(gauche, grand ? 32 : 26, grand ? 166 : 138);
+  etiquette(gauche, grand ? 32 : 26);
   enTete.addSpacer();
   const droite = enTete.addStack();
   droite.layoutVertically();
@@ -210,8 +207,8 @@ if (!large) {
       ligne.setPadding(5, 6, 5, 6);
       if (active) {
         ligne.backgroundColor = plage.creuse
-          ? adaptative("#FEE2E2", "#44272D")
-          : adaptative("#DCFCE7", "#153929");
+          ? adaptative("#DCFCE7", "#153929")
+          : adaptative("#FEE2E2", "#44272D");
         ligne.cornerRadius = 7;
       }
       const pastille = ligne.addStack();
@@ -221,7 +218,7 @@ if (!large) {
       ligne.addSpacer(6);
       texte(plage.tranche, 13, principal, active, ligne);
       ligne.addSpacer();
-      const tarif = plage.creuse ? adaptative("#DC2626", "#F87171") : adaptative("#15803D", "#4ADE80");
+      const tarif = plage.creuse ? adaptative("#15803D", "#4ADE80") : adaptative("#DC2626", "#F87171");
       texte(plage.creuse ? "Creuses" : "Pleines", 12, tarif, active, ligne);
       ligne.addSpacer(10);
       const duree = ligne.addStack();
